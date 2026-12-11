@@ -1,8 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { LastFmAlbum, LastFmTrack, TimePeriod } from '../types/lastfm';
-import { getTopAlbums, getTopTracks } from '../services/lastfmApi';
+import { getTopAlbums, getTopTracks, getStoredUsername } from '../services/lastfmApi';
 import { renderCollageToCanvas, CollageItem } from '../utils/collageGenerator';
 import { deduplicateItems } from '../utils/deduplicator';
+import {
+  LASTFM_EXTRACTOR_SNIPPET,
+  parseImportedCollageData,
+  enrichMissingCovers,
+} from '../utils/importParser';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
   Download,
@@ -17,9 +22,17 @@ import {
   Disc3,
   Music,
   Merge,
+  Upload,
+  Copy,
+  ExternalLink,
+  Sparkles,
+  Trash2,
+  FileText,
+  Wifi,
 } from 'lucide-react';
 
 type ContentType = 'albums' | 'tracks';
+type DataSource = 'api' | 'import';
 
 interface GridOption {
   label: string;
@@ -48,6 +61,7 @@ const PERIOD_KEYS: TimePeriod[] = [
 export const CollageSection: React.FC = () => {
   const { t } = useLanguage();
   const [contentType, setContentType] = useState<ContentType>('albums');
+  const [dataSource, setDataSource] = useState<DataSource>('api');
   const [period, setPeriod] = useState<TimePeriod>('1month');
   const [grid, setGrid] = useState<GridOption>(GRID_OPTIONS[0]); // 3x3 default
   const [gap, setGap] = useState<number>(8);
@@ -57,14 +71,34 @@ export const CollageSection: React.FC = () => {
   const [deduplicate, setDeduplicate] = useState<boolean>(true);
 
   const [rawItems, setRawItems] = useState<(LastFmAlbum | LastFmTrack)[]>([]);
+  const [importedItems, setImportedItems] = useState<CollageItem[]>(() => {
+    try {
+      const saved = localStorage.getItem('lastfm_imported_collage_items');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [importText, setImportText] = useState<string>('');
+  const [autoFetchCovers, setAutoFetchCovers] = useState<boolean>(true);
+  const [snippetCopied, setSnippetCopied] = useState<boolean>(false);
+  const [enriching, setEnriching] = useState<boolean>(false);
+
   const [loading, setLoading] = useState<boolean>(false);
   const [rendering, setRendering] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Fetch items when period, contentType or required count changes
+  // Fetch items when period, contentType, dataSource or required count changes
   useEffect(() => {
+    if (dataSource !== 'api') {
+      setLoading(false);
+      setError(null);
+      return;
+    }
+
     let isCancelled = false;
     const fetchData = async () => {
       setLoading(true);
@@ -99,16 +133,17 @@ export const CollageSection: React.FC = () => {
     return () => {
       isCancelled = true;
     };
-  }, [period, contentType, grid.cols, grid.rows]);
+  }, [period, contentType, dataSource, grid.cols, grid.rows]);
 
   // Process items: deduplicate if enabled, otherwise use raw
   const processedItems = useMemo(() => {
-    if (!rawItems.length) return [];
+    const sourceList = dataSource === 'import' ? importedItems : (rawItems as CollageItem[]);
+    if (!sourceList.length) return [];
     if (deduplicate) {
-      return deduplicateItems(rawItems as CollageItem[]);
+      return deduplicateItems(sourceList);
     }
-    return rawItems as CollageItem[];
-  }, [rawItems, deduplicate]);
+    return sourceList;
+  }, [rawItems, importedItems, dataSource, deduplicate]);
 
   const totalSlots = grid.cols * grid.rows;
   const currentItems = processedItems.slice(0, totalSlots);
@@ -157,12 +192,88 @@ export const CollageSection: React.FC = () => {
     const imageUri = canvas.toDataURL('image/png');
     const link = document.createElement('a');
     const typeLabel = contentType === 'albums' ? 'Albums' : 'Songs';
-    link.download = `LastFM-${typeLabel}-${period}-${grid.cols}x${grid.rows}.png`;
+    const suffix = dataSource === 'import' ? 'import' : period;
+    link.download = `LastFM-${typeLabel}-${suffix}-${grid.cols}x${grid.rows}.png`;
     link.href = imageUri;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
+
+  const handleCopySnippet = async () => {
+    try {
+      await navigator.clipboard.writeText(LASTFM_EXTRACTOR_SNIPPET);
+      setSnippetCopied(true);
+      setTimeout(() => setSnippetCopied(false), 2500);
+    } catch {
+      // Fallback if clipboard API blocked
+    }
+  };
+
+  const handleApplyImport = async (textOverride?: string) => {
+    const text = textOverride ?? importText;
+    setError(null);
+    let parsed = parseImportedCollageData(text);
+    if (parsed.length === 0) {
+      setError(t.collage.importParseError);
+      return;
+    }
+
+    if (autoFetchCovers) {
+      setEnriching(true);
+      try {
+        parsed = await enrichMissingCovers(parsed, contentType);
+      } finally {
+        setEnriching(false);
+      }
+    }
+
+    setImportedItems(parsed);
+    try {
+      localStorage.setItem('lastfm_imported_collage_items', JSON.stringify(parsed));
+    } catch {
+      // Ignore storage quota issues
+    }
+  };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const content = String(ev.target?.result || '');
+      setImportText(content);
+      handleApplyImport(content);
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const handleLoadExample = () => {
+    const example = [
+      'Wolfbrigade - Howl from Underground | 99',
+      'Eisenkult - Die Hölle ist hier | 114',
+      'Disfear - Live the Storm | 78',
+      'Martyrdöd - Elddop | 64',
+      'MGLA - Exercises in Futility | 58',
+      'Kanashimi - Romantik Suicide | 49',
+      'Kvelertak - Kvelertak | 44',
+      'Converge - Jane Doe | 41',
+      'Tragedy - Vengeance | 37',
+    ].join('\n');
+    setImportText(example);
+  };
+
+  const handleClearImport = () => {
+    setImportText('');
+    setImportedItems([]);
+    setError(null);
+    localStorage.removeItem('lastfm_imported_collage_items');
+  };
+
+  const libraryUrl = `https://www.last.fm/user/${encodeURIComponent(
+    getStoredUsername()
+  )}/library/${contentType === 'albums' ? 'albums' : 'tracks'}`;
 
   return (
     <div className="space-y-4">
@@ -182,7 +293,36 @@ export const CollageSection: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 flex-wrap self-start md:self-auto">
+        <div className="flex items-center gap-2 flex-wrap self-start md:self-auto">
+          {/* Data Source Switcher: API vs Import */}
+          <div className="neu-card-sm p-1 flex items-center gap-1 rounded-xl">
+            <button
+              onClick={() => setDataSource('api')}
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                dataSource === 'api'
+                  ? 'neu-button-active text-lastfm-red border border-lastfm-red/40'
+                  : 'text-neutral-400 hover:text-white'
+              }`}
+            >
+              <Wifi className="w-3.5 h-3.5" />
+              <span>{t.collage.sourceApi}</span>
+            </button>
+            <button
+              onClick={() => {
+                setDataSource('import');
+                setError(null);
+              }}
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                dataSource === 'import'
+                  ? 'neu-button-active text-lastfm-red border border-lastfm-red/40'
+                  : 'text-neutral-400 hover:text-white'
+              }`}
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span>{t.collage.sourceImport}</span>
+            </button>
+          </div>
+
           {/* Content Type Switcher: Albums vs Songs */}
           <div className="neu-card-sm p-1 flex items-center gap-1 rounded-xl">
             <button
@@ -227,33 +367,174 @@ export const CollageSection: React.FC = () => {
 
       {/* Compact Setup Menu */}
       <div className="neu-card p-3.5 sm:p-4 space-y-3">
-        {/* Row 1: Time Period */}
-        <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <label className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider flex items-center gap-1">
-              <Calendar className="w-3 h-3 text-lastfm-red" />
-              {t.collage.timePeriod}
-            </label>
+        {/* Row 1: Time Period (API) OR Import Panel (Import Mode) */}
+        {dataSource === 'api' ? (
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider flex items-center gap-1">
+                <Calendar className="w-3 h-3 text-lastfm-red" />
+                {t.collage.timePeriod}
+              </label>
+            </div>
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+              {PERIOD_KEYS.map((k) => {
+                const active = period === k;
+                return (
+                  <button
+                    key={k}
+                    onClick={() => setPeriod(k)}
+                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all text-center cursor-pointer ${
+                      active
+                        ? 'neu-button-active text-lastfm-red border border-lastfm-red/40 shadow-sm'
+                        : 'neu-button text-neutral-300 hover:text-white'
+                    }`}
+                  >
+                    {t.collage.periods[k]}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
-            {PERIOD_KEYS.map((k) => {
-              const active = period === k;
-              return (
+        ) : (
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="text-xs font-bold text-white flex items-center gap-1.5">
+                  <Upload className="w-3.5 h-3.5 text-lastfm-red" />
+                  <span>{t.collage.importTitle}</span>
+                </div>
+                <p className="text-[11px] text-neutral-400 mt-0.5">{t.collage.importDesc}</p>
+              </div>
+              {importedItems.length > 0 && (
+                <span className="px-2 py-0.5 rounded-md bg-lastfm-red/15 border border-lastfm-red/30 text-lastfm-red text-[11px] font-bold">
+                  {t.collage.importCountBadge.replace('{count}', String(importedItems.length))}
+                </span>
+              )}
+            </div>
+
+            {/* Quick 2-step Last.fm extractor bar */}
+            <div className="neu-inset p-2.5 rounded-xl border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]">
+              <div className="flex flex-wrap items-center gap-2 text-neutral-300">
+                <span>{t.collage.importStep1}</span>
+                <a
+                  href={libraryUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-lastfm-red hover:underline font-bold"
+                >
+                  <span>{t.collage.importOpenLibrary}</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+                <span className="hidden md:inline text-neutral-600">|</span>
+                <span className="text-neutral-400">{t.collage.importStep2}</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleCopySnippet}
+                className="neu-button px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-white flex items-center gap-1.5 shrink-0 cursor-pointer self-start sm:self-auto"
+              >
+                {snippetCopied ? (
+                  <>
+                    <Check className="w-3 h-3 text-green-400" />
+                    <span className="text-green-400">{t.collage.importSnippetCopied}</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3 h-3 text-lastfm-red" />
+                    <span>{t.collage.importCopySnippet}</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            {/* Textarea + Actions */}
+            <div>
+              <label className="text-[11px] font-bold text-neutral-400 block mb-1">
+                {t.collage.importStep3}
+              </label>
+              <textarea
+                value={importText}
+                onChange={(e) => setImportText(e.target.value)}
+                placeholder={t.collage.importPlaceholder}
+                rows={4}
+                className="w-full neu-inset rounded-xl p-2.5 text-xs text-white placeholder-neutral-500 bg-black/40 border border-white/10 focus:border-lastfm-red/50 focus:outline-none font-mono resize-y"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".json,.txt,.csv"
+                  onChange={handleFileUpload}
+                  className="hidden"
+                />
                 <button
-                  key={k}
-                  onClick={() => setPeriod(k)}
-                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all text-center cursor-pointer ${
-                    active
-                      ? 'neu-button-active text-lastfm-red border border-lastfm-red/40 shadow-sm'
-                      : 'neu-button text-neutral-300 hover:text-white'
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="neu-button px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-neutral-300 hover:text-white flex items-center gap-1.5 cursor-pointer"
+                >
+                  <FileText className="w-3 h-3 text-lastfm-red" />
+                  <span>{t.collage.importUploadFile}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLoadExample}
+                  className="neu-button px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-neutral-300 hover:text-white flex items-center gap-1 cursor-pointer"
+                >
+                  <Sparkles className="w-3 h-3 text-lastfm-red" />
+                  <span>{t.collage.importLoadExample}</span>
+                </button>
+                {(importText || importedItems.length > 0) && (
+                  <button
+                    type="button"
+                    onClick={handleClearImport}
+                    className="neu-button px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-neutral-400 hover:text-red-300 flex items-center gap-1 cursor-pointer"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                    <span>{t.collage.importClear}</span>
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAutoFetchCovers(!autoFetchCovers)}
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                    autoFetchCovers
+                      ? 'neu-button-active text-white border border-white/20'
+                      : 'neu-button text-neutral-400'
                   }`}
                 >
-                  {t.collage.periods[k]}
+                  <div
+                    className={`w-3.5 h-3.5 rounded flex items-center justify-center ${
+                      autoFetchCovers ? 'bg-lastfm-red text-white' : 'bg-neutral-800'
+                    }`}
+                  >
+                    {autoFetchCovers && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                  </div>
+                  <span>{t.collage.importAutoCovers}</span>
                 </button>
-              );
-            })}
+
+                <button
+                  type="button"
+                  onClick={() => handleApplyImport()}
+                  disabled={!importText.trim() || enriching}
+                  className="neu-button-red px-3.5 py-1.5 rounded-lg text-white font-bold text-xs flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  {enriching ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Layers className="w-3.5 h-3.5" />
+                  )}
+                  <span>{enriching ? t.collage.importEnriching : t.collage.importApply}</span>
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Row 2: Grid Layout & Spacing */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2.5 border-t border-white/5">
@@ -405,11 +686,13 @@ export const CollageSection: React.FC = () => {
       {/* Collage Preview Canvas Area */}
       <div className="neu-card p-3 sm:p-6 relative">
         {/* Loading overlay */}
-        {(loading || rendering) && (
+        {(loading || rendering || enriching) && (
           <div className="absolute inset-0 bg-neu-bg/80 backdrop-blur-sm z-20 rounded-2xl flex flex-col items-center justify-center gap-3">
             <Loader2 className="w-8 h-8 text-lastfm-red animate-spin" />
             <span className="text-xs font-semibold text-white">
-              {loading
+              {enriching
+                ? t.collage.importEnriching
+                : loading
                 ? contentType === 'albums'
                   ? t.collage.loadingAlbums
                   : t.collage.loadingTracks
@@ -419,8 +702,20 @@ export const CollageSection: React.FC = () => {
         )}
 
         {error && (
-          <div className="p-3 rounded-xl bg-red-950/40 border border-red-800/40 text-red-200 text-xs text-center mb-3">
-            {error}
+          <div className="p-3 rounded-xl bg-red-950/40 border border-red-800/40 text-red-200 text-xs flex flex-col sm:flex-row items-center justify-between gap-2 mb-3">
+            <span>{error}</span>
+            {dataSource === 'api' && (
+              <button
+                onClick={() => {
+                  setDataSource('import');
+                  setError(null);
+                }}
+                className="px-3 py-1.5 rounded-lg bg-lastfm-red text-white font-bold text-[11px] hover:bg-lastfm-hover shrink-0 cursor-pointer flex items-center gap-1.5"
+              >
+                <Upload className="w-3 h-3" />
+                <span>{t.collage.switchToImport}</span>
+              </button>
+            )}
           </div>
         )}
 

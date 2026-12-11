@@ -52,17 +52,22 @@ The Last.fm API Token is kept safe via environment variables (locally in `.env.l
    VITE_LASTFM_USER=Sebastiangentner
    ```
 
+> **Note (Last.fm Pro API Policy):** Last.fm now requires an active **Last.fm Pro** subscription on the API key owner's account for read/chart API methods (otherwise the API returns `403 Pro Required`). If you do not have Last.fm Pro, you can use the **Manual / Import Mode** inside the Collage Generator without any API key or subscription.
+
 ---
 
 ## ✨ Features
 
 - 🌐 **Bilingual Support (English Default & German)**:
   - Instant one-click language switcher (`EN` / `DE`) in the navigation bar.
-- 🖼️ **Top Albums Collage Generator**:
+- 🖼️ **Albums & Songs Collage Generator**:
+  - **Albums & Songs Mode**: Switch seamlessly between Top Albums and Top Songs / Tracks 💿🎵
+  - **Manual / Import Mode (No Pro / API Required)**: Paste JSON from the built-in 1-click Last.fm browser console snippet, upload `.json`/`.txt`/`.csv` files, or enter plain lines (`Artist - Title | Plays`) with optional automatic cover art lookup via the iTunes Search API 📥
+  - **Smart Merge Duplicates**: Automatically combines duplicate entries caused by tags (`[Explicit]`, `[Deluxe]`, `(Remastered)`) or umlaut variations (`ä/ö/ü/ß` ↔ `ae/oe/ue/ss`) and sums their scrobble counts 🔀
   - **Custom Time Periods**: 7 Days, 1 Month, 3 Months, 6 Months, 12 Months, Overall (All-Time) ⏳
-  - **Grid Formats**: 3×3 (9 albums), 4×4 (16 albums), 5×5 (25 albums), 2×2, 3×4, 4×5 📐
+  - **Grid Formats**: 3×3 (9 tiles), 4×4 (16 tiles), 5×5 (25 tiles), 2×2, 3×4, 4×5 📐
   - **Tile Spacing**: Seamless (0px), Compact (8px), Wide (16px) 🎛️
-  - **Custom Overlays**: Toggle album & artist titles, scrobble play counts, and rank badges (`#1`, `#2`...) 🏷️
+  - **Custom Overlays**: Toggle titles & artists, scrobble play counts, and rank badges (`#1`, `#2`...) 🏷️
   - **High-Res PNG Export**: One-click instant high-resolution download rendered on an HTML5 canvas 💾
 - 📊 **In-Depth Listening Habits & Charts**:
   - **Veteran Profile**: Scrobbling since December 2003 (over 22 years of music history!) 🏆

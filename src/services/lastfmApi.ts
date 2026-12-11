@@ -34,12 +34,19 @@ async function fetchFromLastFm(params: Record<string, string | number>): Promise
   });
 
   const response = await fetch(`${BASE_URL}?${query.toString()}`);
-  if (!response.ok) {
-    throw new Error(`Last.fm API error: ${response.status} ${response.statusText}`);
+  let data: any = null;
+  try {
+    data = await response.json();
+  } catch {
+    // Non-JSON response
   }
 
-  const data = await response.json();
-  if (data.error) {
+  if (!response.ok) {
+    const msg = data?.message || `Last.fm API error: ${response.status} ${response.statusText}`;
+    throw new Error(msg);
+  }
+
+  if (data?.error) {
     throw new Error(data.message || `Last.fm Error Code ${data.error}`);
   }
 
