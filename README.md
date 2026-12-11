@@ -1,6 +1,6 @@
 # 🎵 LastFM MyCharts 📊
 
-> 🌐 **Live Website:** **[https://gentner-adesso.github.io/lastfm-mycharts/](https://gentner-adesso.github.io/lastfm-mycharts/)**
+> 🌐 **Live Website:** **[https://sebigentner.github.io/lastfm-mycharts/](https://sebigentner.github.io/lastfm-mycharts/)**
 
 A modern web application delivering in-depth music statistics and high-resolution album cover collages for the Last.fm profile of **[Sebastiangentner](https://www.last.fm/user/Sebastiangentner)**.  
 Built with a sleek **dark Neumorphic UI** featuring pitch black, deep gray, crisp white, and Last.fm-crimson red! 🖤⚪🔴
