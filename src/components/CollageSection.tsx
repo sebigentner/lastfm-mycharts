@@ -65,9 +65,9 @@ export const CollageSection: React.FC = () => {
   const [period, setPeriod] = useState<TimePeriod>('1month');
   const [grid, setGrid] = useState<GridOption>(GRID_OPTIONS[0]); // 3x3 default
   const [gap, setGap] = useState<number>(8);
-  const [showTitles, setShowTitles] = useState<boolean>(true);
-  const [showPlaycounts, setShowPlaycounts] = useState<boolean>(true);
-  const [showRanks, setShowRanks] = useState<boolean>(true);
+  const [showTitles, setShowTitles] = useState<boolean>(false);
+  const [showPlaycounts, setShowPlaycounts] = useState<boolean>(false);
+  const [showRanks, setShowRanks] = useState<boolean>(false);
   const [deduplicate, setDeduplicate] = useState<boolean>(true);
 
   const [rawItems, setRawItems] = useState<(LastFmAlbum | LastFmTrack)[]>([]);
@@ -725,6 +725,24 @@ export const CollageSection: React.FC = () => {
             className="w-full h-auto max-w-[850px] rounded-xl shadow-2xl block border border-white/10"
           />
         </div>
+
+        {/* Prominent Export Button directly below the finished Collage */}
+        {currentItems.length > 0 && (
+          <div className="mt-4 flex justify-center">
+            <button
+              onClick={handleDownload}
+              disabled={loading || rendering || enriching || currentItems.length === 0}
+              className="neu-button-red px-6 py-2.5 rounded-xl text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shadow-lg"
+            >
+              {rendering ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Download className="w-4 h-4" />
+              )}
+              <span>{t.collage.downloadBtn}</span>
+            </button>
+          </div>
+        )}
 
         {/* List of included items with scrobbles */}
         <div className="mt-6 pt-4 border-t border-white/10">
