@@ -264,6 +264,21 @@ export const CollageSection: React.FC<CollageSectionProps> = ({
     } catch {
       // Ignore storage quota issues
     }
+
+    if (onSaveToVault) {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+      const typeLabel = contentType === 'albums' ? t.collage.albums : t.collage.tracks;
+      onSaveToVault({
+        name: `${typeLabel} (${parsed.length}) — ${dd}.${mm}.${yyyy}`,
+        contentType,
+        items: parsed,
+      });
+      setSavedToVault(true);
+      setTimeout(() => setSavedToVault(false), 2500);
+    }
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {

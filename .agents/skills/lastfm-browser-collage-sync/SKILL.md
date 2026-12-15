@@ -59,4 +59,5 @@ On each loaded Last.fm library page (`tr.chartlist-row` present), extract items 
    - Select **Albums** (`Alben`) or **Songs / Tracks** to match the extracted data.
    - Select the desired grid size (e.g. `3 × 3`, `4 × 4`, `5 × 5`) and keep **Smart Merge Duplicates** (`Duplikate zusammenfassen`) enabled so `[Explicit]` and umlaut variants merge automatically.
    - Paste the JSON array into the import `<textarea>` and click **Generate Collage** (`Collage erstellen`).
-3. Verify the rendered collage and item count, then report back to the user.
+   - Every manual import is automatically saved into the **Import Vault** (`Import Vault` tab / `lastfm_import_vault`). If the sync targets a specific preset (e.g. `Last 365 days`, `Last 30 days`), rename or tag the new Vault entry with that period if needed so it is easy to find later.
+3. Verify the rendered collage, item count, and that the snapshot is stored in the **Import Vault**, then report back to the user.
