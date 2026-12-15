@@ -60,4 +60,7 @@ On each loaded Last.fm library page (`tr.chartlist-row` present), extract items 
    - Select the desired grid size (e.g. `3 × 3`, `4 × 4`, `5 × 5`) and keep **Smart Merge Duplicates** (`Duplikate zusammenfassen`) enabled so `[Explicit]` and umlaut variants merge automatically.
    - Paste the JSON array into the import `<textarea>` and click **Generate Collage** (`Collage erstellen`).
    - Every manual import is automatically saved into the **Import Vault** (`Import Vault` tab / `lastfm_import_vault`). If the sync targets a specific preset (e.g. `Last 365 days`, `Last 30 days`), rename or tag the new Vault entry with that period if needed so it is easy to find later.
-3. Verify the rendered collage, item count, and that the snapshot is stored in the **Import Vault**, then report back to the user.
+3. **Sync Vault to Repo & Push (so GitHub Pages stays updated):**
+   - Also update `src/data/vaultSeed.json` with the latest `VaultEntry` (matching `{ id, name, contentType, periodLabel, createdAt, items }` — can be exported via **Export JSON** on the Vault card or written directly from the extracted items).
+   - Run `npx tsc --noEmit && npm run build`, then commit `src/data/vaultSeed.json` and push to `origin main` (after confirming push authorization if required).
+4. Verify the rendered collage, item count, and that the snapshot is stored in the **Import Vault**, then report back to the user.

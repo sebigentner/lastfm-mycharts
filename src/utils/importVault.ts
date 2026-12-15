@@ -1,5 +1,6 @@
 import { CollageItem, upgradeCoverUrl } from './collageGenerator';
 import { precacheCoverUrls } from './coverCache';
+import vaultSeed from '../data/vaultSeed.json';
 
 export interface VaultEntry {
   id: string;
@@ -11,16 +12,40 @@ export interface VaultEntry {
 }
 
 const VAULT_STORAGE_KEY = 'lastfm_import_vault';
+const VAULT_DELETED_IDS_KEY = 'lastfm_import_vault_deleted';
+
+function getDeletedSeedIds(): Set<string> {
+  try {
+    const raw = localStorage.getItem(VAULT_DELETED_IDS_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    return new Set(Array.isArray(parsed) ? parsed : []);
+  } catch {
+    return new Set();
+  }
+}
 
 export function getVaultEntries(): VaultEntry[] {
+  let localEntries: VaultEntry[] = [];
   try {
     const raw = localStorage.getItem(VAULT_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) localEntries = parsed;
+    }
   } catch {
-    return [];
+    localEntries = [];
   }
+
+  const deletedIds = getDeletedSeedIds();
+  const seenIds = new Set(localEntries.map((e) => e.id));
+  const seedEntries = (vaultSeed as VaultEntry[]).filter(
+    (e) => e && e.id && !seenIds.has(e.id) && !deletedIds.has(e.id)
+  );
+
+  return [...localEntries, ...seedEntries].sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  );
 }
 
 function persistVaultEntries(entries: VaultEntry[]): void {
@@ -54,6 +79,14 @@ export function saveVaultEntry(
 }
 
 export function deleteVaultEntry(id: string): VaultEntry[] {
+  const deletedIds = getDeletedSeedIds();
+  deletedIds.add(id);
+  try {
+    localStorage.setItem(VAULT_DELETED_IDS_KEY, JSON.stringify(Array.from(deletedIds)));
+  } catch {
+    // Ignore storage quota errors
+  }
+
   const updated = getVaultEntries().filter((e) => e.id !== id);
   persistVaultEntries(updated);
   return updated;

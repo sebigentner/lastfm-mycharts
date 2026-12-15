@@ -1,0 +1,811 @@
+[
+  {
+    "id": "vault_seed_2026_12_15_last365_albums",
+    "name": "Albums (50) — 15.12.2026",
+    "contentType": "albums",
+    "periodLabel": "Last 365 days",
+    "createdAt": "2026-12-15T06:05:00.000Z",
+    "items": [
+      {
+        "name": "Gram",
+        "artist": {
+          "name": "Atronos"
+        },
+        "playcount": "196",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/00c379daba686bf06bfb8e1f848910f3.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "1"
+        }
+      },
+      {
+        "name": "Traitors to the Human Cause",
+        "artist": {
+          "name": "Mgła"
+        },
+        "playcount": "195",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/6c070102c6c8f422f04bc087039f4341.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "2"
+        }
+      },
+      {
+        "name": "The Unyielding Season",
+        "artist": {
+          "name": "Winterfylleth"
+        },
+        "playcount": "161",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/7fc6860e58411fd05e5a05f28ef13529.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "3"
+        }
+      },
+      {
+        "name": "Act II - Of Iron and Blood",
+        "artist": {
+          "name": "Lömsk"
+        },
+        "playcount": "155",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/736f186aaab1b9554d41202206b3fa21.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "4"
+        }
+      },
+      {
+        "name": "Með hamri",
+        "artist": {
+          "name": "Misþyrming"
+        },
+        "playcount": "155",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/01d90e85f2b08f823d8bb5785e9fdcf9.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "5"
+        }
+      },
+      {
+        "name": "Fehde",
+        "artist": {
+          "name": "Atronos"
+        },
+        "playcount": "143",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/f1a97997b5178948c794a5c0f2cc01ad.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "6"
+        }
+      },
+      {
+        "name": "The Long Defeat",
+        "artist": {
+          "name": "Deathspell Omega"
+        },
+        "playcount": "119",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/fd6feb12bf7bd83c0ab0a1a05d18f365.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "7"
+        }
+      },
+      {
+        "name": "Axis Mundi",
+        "artist": {
+          "name": "Mavorim"
+        },
+        "playcount": "86",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/dff0219a695e7c7df29da5452a278b5a.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "8"
+        }
+      },
+      {
+        "name": "Trümmer",
+        "artist": {
+          "name": "Simple ExistenZ"
+        },
+        "playcount": "79",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/c77bf8569147924adbbe704f2e665ba4.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "9"
+        }
+      },
+      {
+        "name": "Gram [Explicit]",
+        "artist": {
+          "name": "Atronos"
+        },
+        "playcount": "77",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/4380cfbab874da62adba2405f93018cf.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "10"
+        }
+      },
+      {
+        "name": "Die Hoelle Ist Hier",
+        "artist": {
+          "name": "Eisenkult"
+        },
+        "playcount": "72",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/34a4a615be965fa026d99ba8f35d941f.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "11"
+        }
+      },
+      {
+        "name": "Le Sanglot",
+        "artist": {
+          "name": "Impure Wilhelmina"
+        },
+        "playcount": "69",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/2ec274240b48c5cd5607f1c70b6f1f5e.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "12"
+        }
+      },
+      {
+        "name": "Strix",
+        "artist": {
+          "name": "Owls Woods Graves"
+        },
+        "playcount": "69",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/6551a7fb555b6b316df351446fc0a006.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "13"
+        }
+      },
+      {
+        "name": "The Furnaces of Palingenesia",
+        "artist": {
+          "name": "Deathspell Omega"
+        },
+        "playcount": "67",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/d4b2b22b438148542ca4392fa3e32d6d.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "14"
+        }
+      },
+      {
+        "name": "Howl from Underground [Explicit]",
+        "artist": {
+          "name": "Wolfbrigade"
+        },
+        "playcount": "65",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/dd7c6c3b27361185ebebb8b5bb86d19a.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "15"
+        }
+      },
+      {
+        "name": "Netherworlds",
+        "artist": {
+          "name": "Insomnium"
+        },
+        "playcount": "64",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/21fd504ad9d192bce21862005b005e5a.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "16"
+        }
+      },
+      {
+        "name": "Shadows Of The Dying Sun",
+        "artist": {
+          "name": "Insomnium"
+        },
+        "playcount": "64",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/3f35f711b3dc474dc72dea9279c3b75c.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "17"
+        }
+      },
+      {
+        "name": "Sidera",
+        "artist": {
+          "name": "Miserere Luminis"
+        },
+        "playcount": "63",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/bc8e9cdef408c78d323335edf05ab4b6.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "18"
+        }
+      },
+      {
+        "name": "III: Frühling",
+        "artist": {
+          "name": "Wehmut"
+        },
+        "playcount": "63",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/047d23bab34a8bf6c7446a4892be12d0.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "19"
+        }
+      },
+      {
+        "name": "Nieistnienie",
+        "artist": {
+          "name": "Udręka"
+        },
+        "playcount": "62",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/80b85ac134a7e87893499e4bd788d4e9.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "20"
+        }
+      },
+      {
+        "name": "Erwachen",
+        "artist": {
+          "name": "Atronos"
+        },
+        "playcount": "58",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/5bc5078a14b99be7e9a85775350204e8.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "21"
+        }
+      },
+      {
+        "name": "Algleymi",
+        "artist": {
+          "name": "Misþyrming"
+        },
+        "playcount": "56",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/dcb4c490ce9b92e3e4e7bab3fc6cfe9a.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "22"
+        }
+      },
+      {
+        "name": "Arpitanian Lands",
+        "artist": {
+          "name": "Enisum"
+        },
+        "playcount": "54",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/0a9bab937a9a289b213c1f71246f1eb2.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "23"
+        }
+      },
+      {
+        "name": "Lux Ex Inferis",
+        "artist": {
+          "name": "SERVANT"
+        },
+        "playcount": "52",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/3cf50b1e14be4f3364e8528480171331.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "24"
+        }
+      },
+      {
+        "name": "Hate Remains",
+        "artist": {
+          "name": "Cavalerie"
+        },
+        "playcount": "51",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/5adf72595c9dca24fda88a20d238d05d.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "25"
+        }
+      },
+      {
+        "name": "Iudicium Ultimum",
+        "artist": {
+          "name": "Mavorim"
+        },
+        "playcount": "47",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/87c8261baa07d4f4851267ea319d6ec2.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "26"
+        }
+      },
+      {
+        "name": "The Tower",
+        "artist": {
+          "name": "Rome"
+        },
+        "playcount": "47",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/eddbacaa4f6c1d5c7c27afabb9db3006.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "27"
+        }
+      },
+      {
+        "name": "The Imperious Horizon",
+        "artist": {
+          "name": "Winterfylleth"
+        },
+        "playcount": "47",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/7c5f94323eea72f1b368e44a041c27c0.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "28"
+        }
+      },
+      {
+        "name": "Die Hölle ist hier",
+        "artist": {
+          "name": "Eisenkult"
+        },
+        "playcount": "46",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/32c4d36d040bec8b4a6383e1d6fd88ef.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "29"
+        }
+      },
+      {
+        "name": "Run With the Hunted",
+        "artist": {
+          "name": "Wolfbrigade"
+        },
+        "playcount": "44",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/bbd959c4bc644e3c51b77d69c5e9506b.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "30"
+        }
+      },
+      {
+        "name": "Mono Tod",
+        "artist": {
+          "name": "VRDRBR"
+        },
+        "playcount": "41",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/b0b01a0d00d5e1c6edc3de2476e3b8d4.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "31"
+        }
+      },
+      {
+        "name": "Unsilent Death",
+        "artist": {
+          "name": "Nails"
+        },
+        "playcount": "40",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/1e0803e663944be7cb21ae26c4e12260.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "32"
+        }
+      },
+      {
+        "name": "Howl from Underground",
+        "artist": {
+          "name": "Wolfbrigade"
+        },
+        "playcount": "39",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/c48c555b39bab92e5378fa5681f811a9.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "33"
+        }
+      },
+      {
+        "name": "Nightmares as Extensions of the Waking State",
+        "artist": {
+          "name": "Katatonia"
+        },
+        "playcount": "38",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/3581d0c3e731b175ba915a82828f2ff4.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "34"
+        }
+      },
+      {
+        "name": "...Vom Himmel Hoch Herab",
+        "artist": {
+          "name": "Eisenkult"
+        },
+        "playcount": "37",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/e7af7e0a1147bc741c46ef99d38cc337.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "35"
+        }
+      },
+      {
+        "name": "Verderber",
+        "artist": {
+          "name": "VRDRBR"
+        },
+        "playcount": "37",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/46f0cdb4089b055be95f9c7dcf2179fd.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "36"
+        }
+      },
+      {
+        "name": "Umbriel (Das Schweigen zwischen den Sternen)",
+        "artist": {
+          "name": "Nocte Obducta"
+        },
+        "playcount": "35",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/b73cc3a0b6b643b9bf1979481cf555b2.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "37"
+        }
+      },
+      {
+        "name": "Loss",
+        "artist": {
+          "name": "Gaerea"
+        },
+        "playcount": "33",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/b6d1967a7797b95d0f776d86ac8721b1.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "38"
+        }
+      },
+      {
+        "name": "In Omnia Paratus",
+        "artist": {
+          "name": "Mavorim"
+        },
+        "playcount": "32",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/8175e105a2d33ca388f75050686d314d.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "39"
+        }
+      },
+      {
+        "name": "L'appel Du Vide",
+        "artist": {
+          "name": "KIR"
+        },
+        "playcount": "31",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/c69d2c04b424c468ac8989d9a49cc00b.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "40"
+        }
+      },
+      {
+        "name": "With Hearts Toward None",
+        "artist": {
+          "name": "Mgła"
+        },
+        "playcount": "31",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/21f05533611b4502a47d2a202e1984b2.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "41"
+        }
+      },
+      {
+        "name": "The Enemy: Reality",
+        "artist": {
+          "name": "Wolfbrigade"
+        },
+        "playcount": "31",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/93f328c2c788d7b51ca4bb6657fec390.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "42"
+        }
+      },
+      {
+        "name": "American Gothic",
+        "artist": {
+          "name": "Wayfarer"
+        },
+        "playcount": "30",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/6ae6a16c817ae86d980d385ef23d05c5.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "43"
+        }
+      },
+      {
+        "name": "EXPEDITION II : Die Passage",
+        "artist": {
+          "name": "Antrisch"
+        },
+        "playcount": "29",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/d9d2bb330d8bcc5b213e3a4a393e0fe7.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "44"
+        }
+      },
+      {
+        "name": "Ab Amitia Pulsae",
+        "artist": {
+          "name": "Mavorim"
+        },
+        "playcount": "29",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/62c41504e1b9ff1c0f7b16827675dff3.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "45"
+        }
+      },
+      {
+        "name": "Unsilent Death (10th Anniversary Edition)",
+        "artist": {
+          "name": "Nails"
+        },
+        "playcount": "29",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/37181aedf6a5a0eb3f1f7fac689331e6.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "46"
+        }
+      },
+      {
+        "name": "The Hierophant",
+        "artist": {
+          "name": "Rome"
+        },
+        "playcount": "28",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/3c75d210077c660fbc3ab218b3c4d043.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "47"
+        }
+      },
+      {
+        "name": "Vulgäre, deutsche Hassmusik",
+        "artist": {
+          "name": "Eisenkult"
+        },
+        "playcount": "27",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/3b500147d0c0e6bd82f344f97ccd7cd4.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "48"
+        }
+      },
+      {
+        "name": "Fields of Elysium",
+        "artist": {
+          "name": "Lömsk"
+        },
+        "playcount": "27",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/983be6123eae655b40d93cbccfe44562.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "49"
+        }
+      },
+      {
+        "name": "Dead Words Speak",
+        "artist": {
+          "name": "Doom:VS"
+        },
+        "playcount": "26",
+        "image": [
+          {
+            "size": "extralarge",
+            "#text": "https://lastfm-img.freetls.fastly.net/i/u/ar0/4013f132f966b938f72d7e52ff892ec6.jpg"
+          }
+        ],
+        "@attr": {
+          "rank": "50"
+        }
+      }
+    ]
+  }
+]
