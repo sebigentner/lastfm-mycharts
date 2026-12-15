@@ -84,6 +84,9 @@ export const CollageSection: React.FC<CollageSectionProps> = ({
 
   const [rawItems, setRawItems] = useState<(LastFmAlbum | LastFmTrack)[]>([]);
   const [importedItems, setImportedItems] = useState<CollageItem[]>(() => {
+    if (activeVaultEntry?.items?.length) {
+      return activeVaultEntry.items;
+    }
     try {
       const saved = localStorage.getItem('lastfm_imported_collage_items');
       return saved ? JSON.parse(saved) : [];

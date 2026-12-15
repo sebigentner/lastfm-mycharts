@@ -158,6 +158,8 @@ export const translations = {
       delete: 'Delete',
       exportJson: 'Export JSON',
       saveCurrentBtn: 'Save Current Import ({count} items)',
+      lastFetched: 'Last fetched',
+      switchVault: 'Switch in Vault',
     },
   },
   de: {
@@ -317,6 +319,8 @@ export const translations = {
       delete: 'Löschen',
       exportJson: 'JSON exportieren',
       saveCurrentBtn: 'Aktuellen Import sichern ({count} Einträge)',
+      lastFetched: 'Letzter Datenstand',
+      switchVault: 'Im Vault wechseln',
     },
   },
 };

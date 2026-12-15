@@ -21,12 +21,14 @@ import {
   deleteVaultEntry,
   renameVaultEntry,
 } from './utils/importVault';
+import { upgradeCoverUrl } from './utils/collageGenerator';
+import { precacheCoverUrls } from './utils/coverCache';
 import { LastFmRecentTrack, LastFmUser } from './types/lastfm';
 import { useLanguage } from './i18n/LanguageContext';
-import { Layers, BarChart3, History, Archive } from 'lucide-react';
+import { Layers, BarChart3, History, Archive, Clock } from 'lucide-react';
 
 export const App: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [username, setUsername] = useState<string>(getStoredUsername());
   const [user, setUser] = useState<LastFmUser | null>(null);
   const [recentTracks, setRecentTracks] = useState<LastFmRecentTrack[]>([]);
@@ -37,7 +39,19 @@ export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'collage' | 'vault' | 'stats' | 'history'>('collage');
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [vaultEntries, setVaultEntries] = useState<VaultEntry[]>(() => getVaultEntries());
-  const [activeVaultEntry, setActiveVaultEntry] = useState<VaultEntry | null>(null);
+  const [activeVaultEntry, setActiveVaultEntry] = useState<VaultEntry | null>(
+    () => getVaultEntries()[0] ?? null
+  );
+
+  // Ensure active Vault entry's covers are cached for offline collage generation
+  useEffect(() => {
+    if (!activeVaultEntry?.items?.length) return;
+    const urls = activeVaultEntry.items
+      .map((item) => item.image?.find((i) => i['#text'])?.['#text'] || '')
+      .filter(Boolean)
+      .map(upgradeCoverUrl);
+    void precacheCoverUrls(urls);
+  }, [activeVaultEntry]);
 
   const handleSaveToVault = useCallback(
     (input: Omit<VaultEntry, 'id' | 'createdAt'>) => {
@@ -54,8 +68,9 @@ export const App: React.FC = () => {
   }, []);
 
   const handleDeleteVaultEntry = useCallback((id: string) => {
-    setVaultEntries(deleteVaultEntry(id));
-    setActiveVaultEntry((prev) => (prev?.id === id ? null : prev));
+    const remaining = deleteVaultEntry(id);
+    setVaultEntries(remaining);
+    setActiveVaultEntry((prev) => (prev?.id === id ? remaining[0] ?? null : prev));
   }, []);
 
   const handleRenameVaultEntry = useCallback((id: string, newName: string) => {
@@ -154,6 +169,56 @@ export const App: React.FC = () => {
               lastScrobbled={recentTracks.length > 0 ? recentTracks[0] : null}
             />
           </>
+        )}
+
+        {/* Last Fetched / Active Vault Status Bar */}
+        {activeVaultEntry && (
+          <div className="neu-card px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs border border-white/10">
+            <div className="flex flex-wrap items-center gap-2 text-neutral-300">
+              <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse shrink-0" />
+              <Clock className="w-3.5 h-3.5 text-lastfm-red shrink-0" />
+              <span className="font-bold text-neutral-400">{t.vault.lastFetched}:</span>
+              <span className="font-mono font-bold text-white">
+                {(() => {
+                  const d = new Date(activeVaultEntry.createdAt);
+                  if (Number.isNaN(d.getTime())) return activeVaultEntry.createdAt;
+                  if (language === 'de') {
+                    const dd = String(d.getDate()).padStart(2, '0');
+                    const mm = String(d.getMonth() + 1).padStart(2, '0');
+                    const yyyy = d.getFullYear();
+                    const hh = String(d.getHours()).padStart(2, '0');
+                    const min = String(d.getMinutes()).padStart(2, '0');
+                    return `${dd}.${mm}.${yyyy}, ${hh}:${min}`;
+                  }
+                  return d.toLocaleString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  });
+                })()}
+              </span>
+              <span className="text-neutral-600">•</span>
+              <span className="font-bold text-white truncate max-w-[260px]">
+                {activeVaultEntry.name}
+              </span>
+              <span className="text-neutral-400">
+                ({t.vault.itemsCount.replace('{count}', String(activeVaultEntry.items.length))})
+              </span>
+            </div>
+
+            {activeTab !== 'vault' && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('vault')}
+                className="neu-button px-2.5 py-1 rounded-lg text-[11px] font-bold text-neutral-300 hover:text-white flex items-center gap-1.5 cursor-pointer"
+              >
+                <Archive className="w-3 h-3 text-lastfm-red" />
+                <span>{t.vault.switchVault}</span>
+              </button>
+            )}
+          </div>
         )}
 
         {/* Navigation Tabs */}

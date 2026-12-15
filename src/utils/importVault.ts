@@ -1,4 +1,5 @@
-import { CollageItem } from './collageGenerator';
+import { CollageItem, upgradeCoverUrl } from './collageGenerator';
+import { precacheCoverUrls } from './coverCache';
 
 export interface VaultEntry {
   id: string;
@@ -41,6 +42,14 @@ export function saveVaultEntry(
   };
   const updated = [created, ...existing];
   persistVaultEntries(updated);
+
+  // Pre-cache all upgraded cover images in browser Cache API for offline use
+  const urls = created.items
+    .map((item) => item.image?.find((i) => i['#text'])?.['#text'] || '')
+    .filter(Boolean)
+    .map(upgradeCoverUrl);
+  void precacheCoverUrls(urls);
+
   return { entries: updated, created };
 }
 

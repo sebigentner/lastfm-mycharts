@@ -1,4 +1,5 @@
 import { LastFmAlbum, LastFmImage } from '../types/lastfm';
+import { loadCachedImage } from './coverCache';
 
 export interface CollageItem {
   name: string;
@@ -29,24 +30,7 @@ export interface RenderCollageOptions {
   targetWidth?: number; // defaults to 1800px
 }
 
-// Helper to safely load an image with CORS handling
-function loadImage(url: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    if (!url) {
-      reject(new Error('No image URL'));
-      return;
-    }
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => resolve(img);
-    img.onerror = () => {
-      reject(new Error(`Failed to load ${url}`));
-    };
-    img.src = url;
-  });
-}
-
-function upgradeCoverUrl(url: string): string {
+export function upgradeCoverUrl(url: string): string {
   if (!url) return '';
   if (url.includes('lastfm.freetls.fastly.net/i/u/')) {
     return url.replace(/\/i\/u\/[^/]+\//, '/i/u/ar0/');
@@ -55,6 +39,11 @@ function upgradeCoverUrl(url: string): string {
     return url.replace(/\d+x\d+bb/g, '1000x1000bb');
   }
   return url;
+}
+
+// Helper to safely load an image from offline cache or network with CORS
+function loadImage(url: string): Promise<HTMLImageElement> {
+  return loadCachedImage(url);
 }
 
 function getBestImageUrl(item: CollageItem): { primary: string; fallback: string } {
