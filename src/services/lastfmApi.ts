@@ -11,6 +11,8 @@ const ENV_API_KEY = import.meta.env.VITE_LASTFM_API_KEY || '';
 const ENV_USER = import.meta.env.VITE_LASTFM_USER || 'Sebastiangentner';
 const BASE_URL = 'https://ws.audioscrobbler.com/2.0/';
 
+export const IS_LASTFM_API_ENABLED = import.meta.env.VITE_ENABLE_LASTFM_API === 'true';
+
 export const getStoredApiKey = (): string => {
   return ENV_API_KEY;
 };

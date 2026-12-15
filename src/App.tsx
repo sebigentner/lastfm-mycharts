@@ -3,14 +3,27 @@ import { Navbar } from './components/Navbar';
 import { UserProfileHeader } from './components/UserProfileHeader';
 import { NowPlayingBanner } from './components/NowPlayingBanner';
 import { CollageSection } from './components/CollageSection';
+import { VaultSection } from './components/VaultSection';
 import { StatsDashboard } from './components/StatsDashboard';
 import { RecentTracksFeed } from './components/RecentTracksFeed';
 import { SettingsModal } from './components/SettingsModal';
 import { ParallaxBackground } from './components/ParallaxBackground';
-import { getUserInfo, getRecentTracks, getStoredUsername } from './services/lastfmApi';
+import {
+  getUserInfo,
+  getRecentTracks,
+  getStoredUsername,
+  IS_LASTFM_API_ENABLED,
+} from './services/lastfmApi';
+import {
+  VaultEntry,
+  getVaultEntries,
+  saveVaultEntry,
+  deleteVaultEntry,
+  renameVaultEntry,
+} from './utils/importVault';
 import { LastFmRecentTrack, LastFmUser } from './types/lastfm';
 import { useLanguage } from './i18n/LanguageContext';
-import { Layers, BarChart3, History } from 'lucide-react';
+import { Layers, BarChart3, History, Archive } from 'lucide-react';
 
 export const App: React.FC = () => {
   const { t } = useLanguage();
@@ -18,11 +31,37 @@ export const App: React.FC = () => {
   const [user, setUser] = useState<LastFmUser | null>(null);
   const [recentTracks, setRecentTracks] = useState<LastFmRecentTrack[]>([]);
   const [nowPlaying, setNowPlaying] = useState<LastFmRecentTrack | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(IS_LASTFM_API_ENABLED);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'collage' | 'stats' | 'history'>('collage');
+  const [activeTab, setActiveTab] = useState<'collage' | 'vault' | 'stats' | 'history'>('collage');
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
+  const [vaultEntries, setVaultEntries] = useState<VaultEntry[]>(() => getVaultEntries());
+  const [activeVaultEntry, setActiveVaultEntry] = useState<VaultEntry | null>(null);
+
+  const handleSaveToVault = useCallback(
+    (input: Omit<VaultEntry, 'id' | 'createdAt'>) => {
+      const { entries, created } = saveVaultEntry(input);
+      setVaultEntries(entries);
+      setActiveVaultEntry(created);
+    },
+    []
+  );
+
+  const handleSelectVaultEntry = useCallback((entry: VaultEntry) => {
+    setActiveVaultEntry(entry);
+    setActiveTab('collage');
+  }, []);
+
+  const handleDeleteVaultEntry = useCallback((id: string) => {
+    setVaultEntries(deleteVaultEntry(id));
+    setActiveVaultEntry((prev) => (prev?.id === id ? null : prev));
+  }, []);
+
+  const handleRenameVaultEntry = useCallback((id: string, newName: string) => {
+    setVaultEntries(renameVaultEntry(id, newName));
+    setActiveVaultEntry((prev) => (prev?.id === id ? { ...prev, name: newName } : prev));
+  }, []);
 
   const loadData = useCallback(async (isRefresh = false) => {
     if (isRefresh) {
@@ -54,6 +93,11 @@ export const App: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    if (!IS_LASTFM_API_ENABLED) {
+      setLoading(false);
+      return;
+    }
+
     loadData();
 
     // Auto-refresh now playing every 30 seconds
@@ -65,7 +109,10 @@ export const App: React.FC = () => {
   }, [loadData]);
 
   const handleSettingsSaved = () => {
-    loadData();
+    setUsername(getStoredUsername());
+    if (IS_LASTFM_API_ENABLED) {
+      loadData();
+    }
   };
 
   return (
@@ -77,13 +124,14 @@ export const App: React.FC = () => {
       <Navbar
         username={username}
         isRefreshing={isRefreshing}
+        showRefresh={IS_LASTFM_API_ENABLED}
         onRefresh={() => loadData(true)}
         onOpenSettings={() => setIsSettingsOpen(true)}
       />
 
       {/* Main Container */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-8 relative z-10">
-        {error && (
+        {IS_LASTFM_API_ENABLED && error && (
           <div className="neu-card p-4 bg-red-950/40 border border-lastfm-red/40 text-red-200 text-sm flex items-center justify-between">
             <span>{error}</span>
             <button
@@ -95,14 +143,18 @@ export const App: React.FC = () => {
           </div>
         )}
 
-        {/* User Hero Profile */}
-        <UserProfileHeader user={user} loading={loading} />
+        {IS_LASTFM_API_ENABLED && (
+          <>
+            {/* User Hero Profile */}
+            <UserProfileHeader user={user} loading={loading} />
 
-        {/* Now Playing or Last Played Banner */}
-        <NowPlayingBanner
-          nowPlaying={nowPlaying}
-          lastScrobbled={recentTracks.length > 0 ? recentTracks[0] : null}
-        />
+            {/* Now Playing or Last Played Banner */}
+            <NowPlayingBanner
+              nowPlaying={nowPlaying}
+              lastScrobbled={recentTracks.length > 0 ? recentTracks[0] : null}
+            />
+          </>
+        )}
 
         {/* Navigation Tabs */}
         <div className="flex justify-center sm:justify-start">
@@ -120,6 +172,23 @@ export const App: React.FC = () => {
             </button>
 
             <button
+              onClick={() => setActiveTab('vault')}
+              className={`flex-1 sm:flex-initial px-5 py-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                activeTab === 'vault'
+                  ? 'neu-button-active text-lastfm-red border border-lastfm-red/40'
+                  : 'neu-button text-neutral-300 hover:text-white'
+              }`}
+            >
+              <Archive className="w-4 h-4" />
+              <span>{t.tabs.vault}</span>
+              {vaultEntries.length > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full bg-lastfm-red/20 text-lastfm-red text-[10px] font-black leading-none">
+                  {vaultEntries.length}
+                </span>
+              )}
+            </button>
+
+            <button
               onClick={() => setActiveTab('stats')}
               className={`flex-1 sm:flex-initial px-5 py-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                 activeTab === 'stats'
@@ -131,24 +200,43 @@ export const App: React.FC = () => {
               <span>{t.tabs.stats}</span>
             </button>
 
-            <button
-              onClick={() => setActiveTab('history')}
-              className={`flex-1 sm:flex-initial px-5 py-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                activeTab === 'history'
-                  ? 'neu-button-active text-lastfm-red border border-lastfm-red/40'
-                  : 'neu-button text-neutral-300 hover:text-white'
-              }`}
-            >
-              <History className="w-4 h-4" />
-              <span>{t.tabs.history}</span>
-            </button>
+            {IS_LASTFM_API_ENABLED && (
+              <button
+                onClick={() => setActiveTab('history')}
+                className={`flex-1 sm:flex-initial px-5 py-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                  activeTab === 'history'
+                    ? 'neu-button-active text-lastfm-red border border-lastfm-red/40'
+                    : 'neu-button text-neutral-300 hover:text-white'
+                }`}
+              >
+                <History className="w-4 h-4" />
+                <span>{t.tabs.history}</span>
+              </button>
+            )}
           </div>
         </div>
 
         {/* Tab Content */}
         <div className="min-h-[500px]">
-          {activeTab === 'collage' && <CollageSection />}
-          {activeTab === 'stats' && <StatsDashboard user={user} />}
+          {activeTab === 'collage' && (
+            <CollageSection
+              activeVaultEntry={activeVaultEntry}
+              onSaveToVault={handleSaveToVault}
+            />
+          )}
+          {activeTab === 'vault' && (
+            <VaultSection
+              entries={vaultEntries}
+              activeVaultId={activeVaultEntry?.id || null}
+              onSelectEntry={handleSelectVaultEntry}
+              onSaveEntry={handleSaveToVault}
+              onDeleteEntry={handleDeleteVaultEntry}
+              onRenameEntry={handleRenameVaultEntry}
+            />
+          )}
+          {activeTab === 'stats' && (
+            <StatsDashboard user={user} activeVaultEntry={activeVaultEntry} />
+          )}
           {activeTab === 'history' && (
             <RecentTracksFeed tracks={recentTracks} loading={loading} />
           )}

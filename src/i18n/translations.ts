@@ -36,6 +36,7 @@ export const translations = {
     },
     tabs: {
       collage: 'Collage Generator',
+      vault: 'Import Vault',
       stats: 'Listening Stats & Charts',
       history: 'Recent Scrobbles',
     },
@@ -86,6 +87,8 @@ export const translations = {
       importEnriching: 'Fetching missing covers...',
       importCountBadge: '{count} items loaded',
       importParseError: 'Could not parse any valid items. Check format (JSON or "Artist - Title | Plays").',
+      saveToVault: 'Save to Vault',
+      savedToVault: 'Saved to Vault!',
       periods: {
         '7day': '7 Days',
         '1month': '1 Month',
@@ -136,6 +139,26 @@ export const translations = {
     general: {
       retry: 'Try again',
     },
+    vault: {
+      titlePrefix: 'Import',
+      titleHighlight: 'Vault',
+      subtitle: 'Store your manual Last.fm imports locally and select any snapshot to populate the collage and stats.',
+      newSnapshot: 'Add New Import to Vault',
+      namePlaceholder: 'Snapshot name (e.g. Last 365 Days — Albums)...',
+      periodPlaceholder: 'Period tag (optional, e.g. Last 365 days)',
+      pastePlaceholder: 'Paste JSON array or lines like "Artist - Title | Plays"...',
+      saveSnapshot: 'Save to Vault',
+      emptyTitle: 'Your Import Vault is empty',
+      emptyDesc: 'Import albums or songs in the Collage Generator or paste a JSON snapshot above to save it here.',
+      loadIntoPage: 'Load & Populate',
+      activeBadge: 'Active',
+      itemsCount: '{count} items',
+      scrobblesTotal: '{count} scrobbles',
+      rename: 'Rename',
+      delete: 'Delete',
+      exportJson: 'Export JSON',
+      saveCurrentBtn: 'Save Current Import ({count} items)',
+    },
   },
   de: {
     navbar: {
@@ -172,6 +195,7 @@ export const translations = {
     },
     tabs: {
       collage: 'Collagen Generator',
+      vault: 'Import Vault',
       stats: 'Hörgewohnheiten & Ranglisten',
       history: 'Scrobble-Historie',
     },
@@ -222,6 +246,8 @@ export const translations = {
       importEnriching: 'Lade fehlende Cover...',
       importCountBadge: '{count} Einträge geladen',
       importParseError: 'Keine gültigen Einträge erkannt. Format prüfen (JSON oder „Artist - Titel | Plays“).',
+      saveToVault: 'Im Vault speichern',
+      savedToVault: 'Im Vault gespeichert!',
       periods: {
         '7day': '7 Tage',
         '1month': '1 Monat',
@@ -271,6 +297,26 @@ export const translations = {
     },
     general: {
       retry: 'Erneut versuchen',
+    },
+    vault: {
+      titlePrefix: 'Import',
+      titleHighlight: 'Vault',
+      subtitle: 'Speichere deine manuellen Last.fm-Imports lokal ab und wähle jederzeit einen Stand aus, um Collage & Stats zu befüllen.',
+      newSnapshot: 'Neuen Import im Vault speichern',
+      namePlaceholder: 'Name (z. B. Last 365 Days — Alben)...',
+      periodPlaceholder: 'Zeitraum-Tag (optional, z. B. Last 365 days)',
+      pastePlaceholder: 'JSON-Array oder Zeilen im Format „Artist - Titel | Plays“ einfügen...',
+      saveSnapshot: 'Im Vault speichern',
+      emptyTitle: 'Dein Import Vault ist noch leer',
+      emptyDesc: 'Importiere Alben/Songs im Collagen-Generator oder füge oben einen JSON-Export ein, um ihn hier zu sichern.',
+      loadIntoPage: 'Laden & Seite befüllen',
+      activeBadge: 'Aktiv',
+      itemsCount: '{count} Einträge',
+      scrobblesTotal: '{count} Scrobbles',
+      rename: 'Umbenennen',
+      delete: 'Löschen',
+      exportJson: 'JSON exportieren',
+      saveCurrentBtn: 'Aktuellen Import sichern ({count} Einträge)',
     },
   },
 };

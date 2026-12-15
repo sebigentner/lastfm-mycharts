@@ -13,7 +13,7 @@ export const LASTFM_EXTRACTOR_SNIPPET = `(() => {
     const playcount = parseInt((countEl?.textContent || '0').replace(/[^0-9]/g, ''), 10) || 1;
     let image = imgEl?.getAttribute('src') || '';
     if (image.includes('lastfm.freetls.fastly.net/i/u/')) {
-      image = image.replace(/\\/i\\/u\\/[^/]+\\//, '/i/u/300x300/');
+      image = image.replace(/\\/i\\/u\\/[^/]+\\//, '/i/u/ar0/');
     }
     return { name, artist, playcount, image };
   }).filter(x => x.name && x.artist);
@@ -179,7 +179,7 @@ export async function enrichMissingCovers(
         const artworkUrl100: string | undefined = data.results?.[0]?.artworkUrl100;
         if (!artworkUrl100) return item;
 
-        const highResUrl = artworkUrl100.replace('100x100bb', '600x600bb');
+        const highResUrl = artworkUrl100.replace('100x100bb', '1000x1000bb');
         return {
           ...item,
           image: [{ size: 'extralarge' as const, '#text': highResUrl }],

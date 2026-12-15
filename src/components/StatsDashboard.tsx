@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { LastFmArtist, LastFmTrack, LastFmUser, TimePeriod } from '../types/lastfm';
-import { getTopArtists, getTopTracks } from '../services/lastfmApi';
+import { getTopArtists, getTopTracks, IS_LASTFM_API_ENABLED } from '../services/lastfmApi';
+import { VaultEntry } from '../utils/importVault';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
   BarChart3,
@@ -15,6 +16,7 @@ import {
 
 interface StatsDashboardProps {
   user: LastFmUser | null;
+  activeVaultEntry?: VaultEntry | null;
 }
 
 const STATS_PERIOD_KEYS: TimePeriod[] = [
@@ -26,7 +28,7 @@ const STATS_PERIOD_KEYS: TimePeriod[] = [
   'overall',
 ];
 
-export const StatsDashboard: React.FC<StatsDashboardProps> = ({ user }) => {
+export const StatsDashboard: React.FC<StatsDashboardProps> = ({ user, activeVaultEntry }) => {
   const { t } = useLanguage();
   const [period, setPeriod] = useState<TimePeriod>('overall');
   const [topArtists, setTopArtists] = useState<LastFmArtist[]>([]);
@@ -35,6 +37,54 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({ user }) => {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (activeVaultEntry && activeVaultEntry.items.length > 0) {
+      const artistMap = new Map<string, { name: string; plays: number; image: any[] }>();
+      const tracksFromVault: LastFmTrack[] = activeVaultEntry.items.slice(0, 15).map((item, idx) => ({
+        name: item.name,
+        playcount: item.playcount,
+        url: item.url || '#',
+        artist: { name: item.artist.name, url: item.artist.url || '#' },
+        image: item.image || [],
+        '@attr': { rank: String(idx + 1) },
+      }));
+
+      for (const item of activeVaultEntry.items) {
+        const key = item.artist.name.trim().toLowerCase();
+        const plays = parseInt(item.playcount || '0', 10) || 0;
+        const prev = artistMap.get(key);
+        if (prev) {
+          prev.plays += plays;
+        } else {
+          artistMap.set(key, { name: item.artist.name, plays, image: item.image || [] });
+        }
+      }
+
+      const artistsFromVault: LastFmArtist[] = Array.from(artistMap.values())
+        .sort((a, b) => b.plays - a.plays)
+        .slice(0, 15)
+        .map((a, idx) => ({
+          name: a.name,
+          playcount: String(a.plays),
+          url: '#',
+          image: a.image,
+          '@attr': { rank: String(idx + 1) },
+        }));
+
+      setTopArtists(artistsFromVault);
+      setTopTracks(tracksFromVault);
+      setError(null);
+      setLoading(false);
+      return;
+    }
+
+    if (!IS_LASTFM_API_ENABLED) {
+      setTopArtists([]);
+      setTopTracks([]);
+      setError(null);
+      setLoading(false);
+      return;
+    }
+
     let isCancelled = false;
     const fetchStats = async () => {
       setLoading(true);
@@ -63,7 +113,7 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({ user }) => {
     return () => {
       isCancelled = true;
     };
-  }, [period]);
+  }, [period, activeVaultEntry]);
 
   const maxArtistPlays = topArtists.length > 0 ? parseInt(topArtists[0].playcount, 10) : 1;
   const maxTrackPlays = topTracks.length > 0 ? parseInt(topTracks[0].playcount, 10) : 1;
@@ -91,25 +141,26 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({ user }) => {
           </p>
         </div>
 
-        {/* Time Period Tabs */}
-        <div className="neu-card p-1.5 flex flex-wrap gap-1 self-start md:self-auto">
-          {STATS_PERIOD_KEYS.map((k) => {
-            const active = period === k;
-            return (
-              <button
-                key={k}
-                onClick={() => setPeriod(k)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  active
-                    ? 'neu-button-active text-lastfm-red border border-lastfm-red/40'
-                    : 'text-neutral-300 hover:text-white'
-                }`}
-              >
-                {t.collage.periods[k]}
-              </button>
-            );
-          })}
-        </div>
+        {IS_LASTFM_API_ENABLED && (
+          <div className="neu-card p-1.5 flex flex-wrap gap-1 self-start md:self-auto">
+            {STATS_PERIOD_KEYS.map((k) => {
+              const active = period === k;
+              return (
+                <button
+                  key={k}
+                  onClick={() => setPeriod(k)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    active
+                      ? 'neu-button-active text-lastfm-red border border-lastfm-red/40'
+                      : 'text-neutral-300 hover:text-white'
+                  }`}
+                >
+                  {t.collage.periods[k]}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Cool Analytic Insight Cards */}

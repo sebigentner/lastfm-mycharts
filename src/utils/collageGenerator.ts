@@ -46,14 +46,35 @@ function loadImage(url: string): Promise<HTMLImageElement> {
   });
 }
 
-function getBestImageUrl(item: CollageItem): string {
-  if (!item.image || !item.image.length) return '';
+function upgradeCoverUrl(url: string): string {
+  if (!url) return '';
+  if (url.includes('lastfm.freetls.fastly.net/i/u/')) {
+    return url.replace(/\/i\/u\/[^/]+\//, '/i/u/ar0/');
+  }
+  if (url.includes('mzstatic.com')) {
+    return url.replace(/\d+x\d+bb/g, '1000x1000bb');
+  }
+  return url;
+}
+
+function getBestImageUrl(item: CollageItem): { primary: string; fallback: string } {
+  if (!item.image || !item.image.length) return { primary: '', fallback: '' };
   const preferred = ['mega', 'extralarge', 'large', 'medium', 'small'];
+  let raw = '';
   for (const size of preferred) {
     const found = item.image.find((img) => img.size === size && img['#text']);
-    if (found && found['#text']) return found['#text'];
+    if (found && found['#text']) {
+      raw = found['#text'];
+      break;
+    }
   }
-  return item.image[item.image.length - 1]?.['#text'] || '';
+  if (!raw) {
+    raw = item.image[item.image.length - 1]?.['#text'] || '';
+  }
+  return {
+    primary: upgradeCoverUrl(raw),
+    fallback: raw,
+  };
 }
 
 export async function renderCollageToCanvas(
@@ -68,7 +89,7 @@ export async function renderCollageToCanvas(
     showTitles = true,
     showPlaycounts = true,
     showRanks = true,
-    targetWidth = 1800,
+    targetWidth = 2400,
   } = options;
 
   const totalSlots = cols * rows;
@@ -91,13 +112,20 @@ export async function renderCollageToCanvas(
   ctx.fillStyle = '#050507';
   ctx.fillRect(0, 0, targetWidth, targetHeight);
 
-  // Pre-load images in parallel
+  // Pre-load images in parallel (try upgraded high-res URL first, fall back to original)
   const imagePromises = selectedItems.map(async (item) => {
-    const url = getBestImageUrl(item);
-    if (!url) return null;
+    const { primary, fallback } = getBestImageUrl(item);
+    if (!primary && !fallback) return null;
     try {
-      return await loadImage(url);
+      return await loadImage(primary);
     } catch {
+      if (fallback && fallback !== primary) {
+        try {
+          return await loadImage(fallback);
+        } catch {
+          return null;
+        }
+      }
       return null;
     }
   });

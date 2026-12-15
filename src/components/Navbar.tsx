@@ -5,6 +5,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 interface NavbarProps {
   username: string;
   isRefreshing: boolean;
+  showRefresh?: boolean;
   onRefresh: () => void;
   onOpenSettings: () => void;
 }
@@ -12,6 +13,7 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({
   username,
   isRefreshing,
+  showRefresh = true,
   onRefresh,
   onOpenSettings,
 }) => {
@@ -62,19 +64,21 @@ export const Navbar: React.FC<NavbarProps> = ({
             </span>
           </button>
 
-          <button
-            onClick={onRefresh}
-            disabled={isRefreshing}
-            className="neu-button px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 text-white hover:text-lastfm-red transition-all disabled:opacity-50 cursor-pointer"
-            title={t.navbar.refresh}
-          >
-            <RefreshCw
-              className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-lastfm-red' : ''}`}
-            />
-            <span className="hidden sm:inline">
-              {isRefreshing ? t.navbar.refreshing : t.navbar.refresh}
-            </span>
-          </button>
+          {showRefresh && (
+            <button
+              onClick={onRefresh}
+              disabled={isRefreshing}
+              className="neu-button px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 text-white hover:text-lastfm-red transition-all disabled:opacity-50 cursor-pointer"
+              title={t.navbar.refresh}
+            >
+              <RefreshCw
+                className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-lastfm-red' : ''}`}
+              />
+              <span className="hidden sm:inline">
+                {isRefreshing ? t.navbar.refreshing : t.navbar.refresh}
+              </span>
+            </button>
+          )}
 
           <button
             onClick={onOpenSettings}

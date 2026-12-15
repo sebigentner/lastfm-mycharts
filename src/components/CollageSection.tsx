@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { LastFmAlbum, LastFmTrack, TimePeriod } from '../types/lastfm';
-import { getTopAlbums, getTopTracks, getStoredUsername } from '../services/lastfmApi';
+import { getTopAlbums, getTopTracks, getStoredUsername, IS_LASTFM_API_ENABLED } from '../services/lastfmApi';
 import { renderCollageToCanvas, CollageItem } from '../utils/collageGenerator';
 import { deduplicateItems } from '../utils/deduplicator';
+import { VaultEntry } from '../utils/importVault';
 import {
   LASTFM_EXTRACTOR_SNIPPET,
   parseImportedCollageData,
@@ -10,6 +11,7 @@ import {
 } from '../utils/importParser';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
+  Archive,
   Download,
   Grid,
   Calendar,
@@ -58,10 +60,20 @@ const PERIOD_KEYS: TimePeriod[] = [
   'overall',
 ];
 
-export const CollageSection: React.FC = () => {
+interface CollageSectionProps {
+  activeVaultEntry?: VaultEntry | null;
+  onSaveToVault?: (input: Omit<VaultEntry, 'id' | 'createdAt'>) => void;
+}
+
+export const CollageSection: React.FC<CollageSectionProps> = ({
+  activeVaultEntry,
+  onSaveToVault,
+}) => {
   const { t } = useLanguage();
   const [contentType, setContentType] = useState<ContentType>('albums');
-  const [dataSource, setDataSource] = useState<DataSource>('api');
+  const [dataSource, setDataSource] = useState<DataSource>(
+    IS_LASTFM_API_ENABLED ? (activeVaultEntry ? 'import' : 'api') : 'import'
+  );
   const [period, setPeriod] = useState<TimePeriod>('1month');
   const [grid, setGrid] = useState<GridOption>(GRID_OPTIONS[0]); // 3x3 default
   const [gap, setGap] = useState<number>(8);
@@ -82,6 +94,7 @@ export const CollageSection: React.FC = () => {
   const [importText, setImportText] = useState<string>('');
   const [autoFetchCovers, setAutoFetchCovers] = useState<boolean>(true);
   const [snippetCopied, setSnippetCopied] = useState<boolean>(false);
+  const [savedToVault, setSavedToVault] = useState<boolean>(false);
   const [enriching, setEnriching] = useState<boolean>(false);
 
   const [loading, setLoading] = useState<boolean>(false);
@@ -90,6 +103,23 @@ export const CollageSection: React.FC = () => {
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Sync when a Vault snapshot is selected
+  useEffect(() => {
+    if (!activeVaultEntry) return;
+    setDataSource('import');
+    setContentType(activeVaultEntry.contentType);
+    setImportedItems(activeVaultEntry.items);
+    setError(null);
+    try {
+      localStorage.setItem(
+        'lastfm_imported_collage_items',
+        JSON.stringify(activeVaultEntry.items)
+      );
+    } catch {
+      // Ignore storage quota issues
+    }
+  }, [activeVaultEntry]);
 
   // Fetch items when period, contentType, dataSource or required count changes
   useEffect(() => {
@@ -167,7 +197,7 @@ export const CollageSection: React.FC = () => {
             showPlaycounts,
             showRanks,
             style: 'classic',
-            targetWidth: 1600,
+            targetWidth: Math.max(2400, grid.cols * 700),
           });
         }
       } catch (e) {
@@ -294,34 +324,36 @@ export const CollageSection: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2 flex-wrap self-start md:self-auto">
-          {/* Data Source Switcher: API vs Import */}
-          <div className="neu-card-sm p-1 flex items-center gap-1 rounded-xl">
-            <button
-              onClick={() => setDataSource('api')}
-              className={`px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                dataSource === 'api'
-                  ? 'neu-button-active text-lastfm-red border border-lastfm-red/40'
-                  : 'text-neutral-400 hover:text-white'
-              }`}
-            >
-              <Wifi className="w-3.5 h-3.5" />
-              <span>{t.collage.sourceApi}</span>
-            </button>
-            <button
-              onClick={() => {
-                setDataSource('import');
-                setError(null);
-              }}
-              className={`px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                dataSource === 'import'
-                  ? 'neu-button-active text-lastfm-red border border-lastfm-red/40'
-                  : 'text-neutral-400 hover:text-white'
-              }`}
-            >
-              <Upload className="w-3.5 h-3.5" />
-              <span>{t.collage.sourceImport}</span>
-            </button>
-          </div>
+          {IS_LASTFM_API_ENABLED && (
+            /* Data Source Switcher: API vs Import */
+            <div className="neu-card-sm p-1 flex items-center gap-1 rounded-xl">
+              <button
+                onClick={() => setDataSource('api')}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  dataSource === 'api'
+                    ? 'neu-button-active text-lastfm-red border border-lastfm-red/40'
+                    : 'text-neutral-400 hover:text-white'
+                }`}
+              >
+                <Wifi className="w-3.5 h-3.5" />
+                <span>{t.collage.sourceApi}</span>
+              </button>
+              <button
+                onClick={() => {
+                  setDataSource('import');
+                  setError(null);
+                }}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  dataSource === 'import'
+                    ? 'neu-button-active text-lastfm-red border border-lastfm-red/40'
+                    : 'text-neutral-400 hover:text-white'
+                }`}
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>{t.collage.sourceImport}</span>
+              </button>
+            </div>
+          )}
 
           {/* Content Type Switcher: Albums vs Songs */}
           <div className="neu-card-sm p-1 flex items-center gap-1 rounded-xl">
@@ -531,6 +563,35 @@ export const CollageSection: React.FC = () => {
                   )}
                   <span>{enriching ? t.collage.importEnriching : t.collage.importApply}</span>
                 </button>
+
+                {onSaveToVault && importedItems.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const label = `${contentType === 'albums' ? t.collage.albums : t.collage.tracks} (${importedItems.length})`;
+                      onSaveToVault({
+                        name: label,
+                        contentType,
+                        items: importedItems,
+                      });
+                      setSavedToVault(true);
+                      setTimeout(() => setSavedToVault(false), 2500);
+                    }}
+                    className="neu-button px-3 py-1.5 rounded-lg text-xs font-bold text-neutral-200 hover:text-white flex items-center gap-1.5 cursor-pointer"
+                  >
+                    {savedToVault ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-green-400" />
+                        <span className="text-green-400">{t.collage.savedToVault}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Archive className="w-3.5 h-3.5 text-lastfm-red" />
+                        <span>{t.collage.saveToVault}</span>
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
             </div>
           </div>

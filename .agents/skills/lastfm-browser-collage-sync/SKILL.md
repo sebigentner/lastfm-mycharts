@@ -44,7 +44,7 @@ On each loaded Last.fm library page (`tr.chartlist-row` present), extract items 
   const playcount = parseInt((r.querySelector('.chartlist-count-bar-value')?.textContent || '0').replace(/[^0-9]/g, ''), 10) || 1;
   let image = r.querySelector('.chartlist-image img')?.getAttribute('src') || '';
   if (image.includes('lastfm.freetls.fastly.net/i/u/')) {
-    image = image.replace(/\/i\/u\/[^/]+\//, '/i/u/300x300/');
+    image = image.replace(/\/i\/u\/[^/]+\//, '/i/u/ar0/');
   }
   return { name, artist, playcount, image };
 }).filter(x => x.name && x.artist);
